@@ -84,6 +84,8 @@ foreach ($cart as $item) {
         </div>
 
 
+        <?php if (!empty($_SESSION['cart_error'])): ?><div class="auth-message error"><?= htmlspecialchars($_SESSION['cart_error']); unset($_SESSION['cart_error']); ?></div><?php endif; ?>
+
         <?php if (empty($cart)): ?>
 
             <div class="cart-empty">
