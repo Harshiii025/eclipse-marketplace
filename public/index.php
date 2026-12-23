@@ -1,6 +1,7 @@
 <?php
 session_start();
 require_once __DIR__ . '/../app/Controllers/ProductController.php';
+require_once __DIR__ . '/../app/Helpers/Csrf.php';
 $featuredProducts = array_slice((new ProductController())->index(), 0, 4);
 ?>
 
@@ -233,7 +234,10 @@ $featuredProducts = array_slice((new ProductController())->index(), 0, 4);
                 <span>discover what’s next.</span>
             </h2>
 
-            <form class="newsletter-form" onsubmit="return false;">
+            <?php if (isset($_GET['newsletter'])): ?><p class="newsletter-feedback"><?= $_GET['newsletter'] === 'subscribed' ? 'You are on the list. Thank you.' : 'That email is already subscribed.'; ?></p><?php endif; ?>
+
+            <form class="newsletter-form" method="POST" action="newsletter.php">
+                <?= Csrf::field(); ?>
 
                 <input
                     type="email"
