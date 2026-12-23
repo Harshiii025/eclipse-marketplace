@@ -1,8 +1,13 @@
 <?php
 require_once __DIR__ . '/../app/Controllers/ProductController.php';
+require_once __DIR__ . '/../app/Helpers/Csrf.php';
 if (session_status() !== PHP_SESSION_ACTIVE) session_start();
 $isAjax = ($_POST['ajax'] ?? '') === '1' || strtolower($_SERVER['HTTP_ACCEPT'] ?? '') === 'application/json';
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') { header('Location: shop.php'); exit; }
+if (!Csrf::verify($_POST['_csrf'] ?? null)) {
+    if ($isAjax) { header('Content-Type: application/json'); http_response_code(419); echo json_encode(['success'=>false,'message'=>'Session expired. Refresh the page and try again.']); exit; }
+    http_response_code(419); exit('Session expired. Refresh the page and try again.');
+}
 $productId=(int)($_POST['product_id'] ?? 0);
 $quantity=max(1,min(20,(int)($_POST['quantity'] ?? 1)));
 $size=strtoupper(trim((string)($_POST['size'] ?? 'M')));
