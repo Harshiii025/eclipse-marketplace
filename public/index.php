@@ -1,5 +1,7 @@
 <?php
 session_start();
+require_once __DIR__ . '/../app/Controllers/ProductController.php';
+$featuredProducts = array_slice((new ProductController())->index(), 0, 4);
 ?>
 
 <!DOCTYPE html>
@@ -70,78 +72,21 @@ session_start();
             </div>
 
             <div class="product-grid">
-
-                <article class="product-card">
-                    <div class="product-card-media">
-                        <img src="assets/images/products/eclipse-oversized-black-tee.jpg" alt="Oversized essential tee">
-                        <span>ECLIPSE / 01</span>
-                    </div>
-
-                    <div class="product-card-content">
-                        <h3 class="product-card-name">
-                            Oversized Essential Tee
-                        </h3>
-
-                        <p class="product-card-price">
-                            ₹1,499
-                        </p>
-                    </div>
-                </article>
-
-
-                <article class="product-card">
-                    <div class="product-card-media">
-                        <img src="assets/images/products/eclipse-essential-hoodie.jpg" alt="Heavyweight hoodie">
-                        <span>ECLIPSE / 02</span>
-                    </div>
-
-                    <div class="product-card-content">
-                        <h3 class="product-card-name">
-                            Heavyweight Hoodie
-                        </h3>
-
-                        <p class="product-card-price">
-                            ₹2,999
-                        </p>
-                    </div>
-                </article>
-
-
-                <article class="product-card">
-                    <div class="product-card-media">
-                        <img src="assets/images/products/eclipse-relaxed-cargo-pants.jpg" alt="Relaxed cargo pants">
-                        <span>ECLIPSE / 03</span>
-                    </div>
-
-                    <div class="product-card-content">
-                        <h3 class="product-card-name">
-                            Relaxed Cargo Pants
-                        </h3>
-
-                        <p class="product-card-price">
-                            ₹2,499
-                        </p>
-                    </div>
-                </article>
-
-
-                <article class="product-card">
-                    <div class="product-card-media">
-                        <img src="assets/images/products/eclipse-oversized-graphic-tee.jpg" alt="Minimal overshirt">
-                        <span>ECLIPSE / 04</span>
-                    </div>
-
-                    <div class="product-card-content">
-                        <h3 class="product-card-name">
-                            Minimal Overshirt
-                        </h3>
-
-                        <p class="product-card-price">
-                            ₹2,199
-                        </p>
-                    </div>
-                </article>
-
+                <?php if ($featuredProducts): ?>
+                    <?php foreach ($featuredProducts as $product): ?>
+                    <article class="product-card">
+                        <a href="product.php?id=<?= (int)$product['id']; ?>" class="product-card-media">
+                            <?php if (!empty($product['image'])): ?><img src="<?= htmlspecialchars($product['image']); ?>" alt="<?= htmlspecialchars($product['name']); ?>"><?php else: ?><span>ECLIPSE / PRODUCT</span><?php endif; ?>
+                        </a>
+                        <div class="product-card-content">
+                            <h3 class="product-card-name"><a href="product.php?id=<?= (int)$product['id']; ?>"><?= htmlspecialchars($product['name']); ?></a></h3>
+                            <p class="product-card-price">₹<?= number_format((float)$product['price'],2); ?></p>
+                        </div>
+                    </article>
+                    <?php endforeach; ?>
+                <?php else: ?>
+                    <p>New pieces are on their way. Check back soon.</p>
+                <?php endif; ?>
             </div>
 
             <div class="section-action">
