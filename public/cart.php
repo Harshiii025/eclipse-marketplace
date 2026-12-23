@@ -176,6 +176,7 @@ foreach ($cart as $item) {
                                         >
 
                                             <?= Csrf::field(); ?>
+                                            <?= Csrf::field(); ?>
                                             <input
                                                 type="hidden"
                                                 name="action"
@@ -209,6 +210,7 @@ foreach ($cart as $item) {
                                             method="POST"
                                         >
 
+                                            <?= Csrf::field(); ?>
                                             <input
                                                 type="hidden"
                                                 name="action"
