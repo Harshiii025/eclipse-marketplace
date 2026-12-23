@@ -38,12 +38,12 @@ if (isset($_SESSION['cart'])) {
                 Shop
             </a>
 
-            <a href="collections.php">
-                Collections
+            <a href="index.php#categories">
+                Categories
             </a>
 
-            <a href="about.php">
-                About
+            <a href="index.php#story">
+                Our Story
             </a>
 
         </div>
@@ -55,9 +55,7 @@ if (isset($_SESSION['cart'])) {
             <?php if ($user): ?>
 
                 <!-- Logged-in user -->
-                <a href="account.php">
-                    Account
-                </a>
+                <span class="nav-welcome">Hi, <?= htmlspecialchars($user['name'] ?? 'there'); ?></span>
 
                 <a href="logout.php">
                     Logout
