@@ -57,6 +57,14 @@ switch ($action) {
 
     case 'increase':
 
+        $currentQuantity=(int)$cart[$index]['quantity'];
+        $productId=(int)($cart[$index]['id'] ?? 0);
+        require_once __DIR__ . '/../app/Controllers/ProductController.php';
+        $currentProduct=(new ProductController())->show($productId);
+        if (!$currentProduct || $currentQuantity >= (int)$currentProduct['stock'] || $currentQuantity >= 20) {
+            $_SESSION['cart_error']='Maximum available quantity reached for this product.';
+            break;
+        }
         $cart[$index]['quantity']++;
 
         break;
