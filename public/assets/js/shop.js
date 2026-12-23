@@ -139,12 +139,10 @@ document.addEventListener("DOMContentLoaded", () => {
                 });
 
 
-                cards.forEach(card => {
+            }
 
-                    productGrid.appendChild(card);
-
-                });
-
+            if (sortValue === "newest" || sortValue === "price-low" || sortValue === "price-high") {
+                cards.forEach(card => productGrid.appendChild(card));
             }
 
         }
