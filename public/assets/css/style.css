@@ -2016,3 +2016,16 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
     .cart-item-total { grid-column: 2; }
     .footer-links { gap: 28px; }
 }
+
+/* Navigation greeting */
+.nav-welcome { color: var(--color-text-muted); font-size: 11px; font-weight: 600; }
+.product-main-image img { display:block; width:100%; height:100%; object-fit:cover; }
+.product-image-placeholder { color:#777; letter-spacing:.16em; }
+.cart-item-image img { display:block; width:100%; height:100%; object-fit:cover; }
+.cart-quantity form { display:inline-flex; }
+.cart-quantity button, .quantity-selector button { transition:background .2s,color .2s; }
+.cart-quantity button:hover, .quantity-selector button:hover { background:var(--color-text-main); color:var(--color-bg-base); }
+.cart-remove-btn { border:0; background:transparent; color:var(--color-text-muted); text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
+.cart-remove-btn:hover { color:var(--color-accent); }
+.cart-checkout-btn { min-height:52px; font-size:10px; letter-spacing:.12em; text-transform:uppercase; }
+@media(max-width:768px){.nav-welcome{display:none}}
