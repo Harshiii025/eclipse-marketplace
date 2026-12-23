@@ -42,10 +42,12 @@ class Product
         $stmt = $this->db->prepare(
             "SELECT
                 p.*,
-                c.name AS category_name
+                c.name AS category_name,
+                s.store_name AS store_name,
+                s.slug AS store_slug
              FROM products p
-             LEFT JOIN categories c
-                ON p.category_id = c.id
+             LEFT JOIN categories c ON p.category_id = c.id
+             LEFT JOIN seller_profiles s ON p.seller_id = s.id
              WHERE p.id = :id
              AND p.status = 'active'
                AND (p.seller_id IS NULL OR EXISTS (SELECT 1 FROM seller_profiles s WHERE s.id=p.seller_id AND s.status='approved'))
@@ -66,12 +68,15 @@ class Product
         $stmt = $this->db->prepare(
             "SELECT
                 p.*,
-                c.name AS category_name
+                c.name AS category_name,
+                s.store_name AS store_name,
+                s.slug AS store_slug
              FROM products p
-             LEFT JOIN categories c
-                ON p.category_id = c.id
+             LEFT JOIN categories c ON p.category_id = c.id
+             LEFT JOIN seller_profiles s ON p.seller_id = s.id
              WHERE p.slug = :slug
              AND p.status = 'active'
+               AND (p.seller_id IS NULL OR EXISTS (SELECT 1 FROM seller_profiles sp WHERE sp.id=p.seller_id AND sp.status='approved'))
              LIMIT 1"
         );
 
