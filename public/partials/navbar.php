@@ -55,7 +55,7 @@ if (isset($_SESSION['cart'])) {
             <?php if ($user): ?>
 
                 <!-- Logged-in user -->
-                <span class="nav-welcome">Hi, <?= htmlspecialchars($user['name'] ?? 'there'); ?></span>
+                <a href="<?= ($user['role'] ?? '') === 'admin' ? '/admin/' : ((($user['role'] ?? '') === 'seller') ? '/seller/' : '/account.php'); ?>"> <?= ($user['role'] ?? '') === 'admin' ? 'Admin' : ((($user['role'] ?? '') === 'seller') ? 'Seller Studio' : 'Account'); ?> </a>
 
                 <a href="logout.php">
                     Logout
