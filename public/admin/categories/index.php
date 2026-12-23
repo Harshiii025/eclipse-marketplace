@@ -118,7 +118,6 @@ $categories = $controller->index();
                             >
 
                                 <?= Csrf::field(); ?>
-                                <?= Csrf::field(); ?>
                                 <input
                                     type="hidden"
                                     name="action"
