@@ -10,8 +10,8 @@
             <div>
                 <h3>Explore</h3>
                 <a href="shop.php">Shop</a>
-                <a href="collections.php">Collections</a>
-                <a href="about.php">About</a>
+                <a href="index.php#categories">Categories</a>
+                <a href="index.php#story">Our Story</a>
             </div>
 
             <div>
