@@ -3,11 +3,23 @@ require_once __DIR__ . '/../app/Helpers/Auth.php';
 require_once __DIR__ . '/../app/Helpers/Csrf.php';
 require_once __DIR__ . '/../app/Middleware/AuthMiddleware.php';
 require_once __DIR__ . '/../app/Models/Order.php';
+require_once __DIR__ . '/../app/Controllers/ProductController.php';
 
 Auth::startSession();
 AuthMiddleware::requireLogin();
 
 $user = Auth::user();
+$productController = new ProductController();
+foreach (($_SESSION['cart'] ?? []) as &$cartItem) {
+    $freshProduct = $productController->show((int)($cartItem['id'] ?? 0));
+    if ($freshProduct) {
+        $cartItem['name'] = $freshProduct['name'];
+        $cartItem['price'] = (float)$freshProduct['price'];
+        $cartItem['image'] = $freshProduct['image'] ?? '';
+        $cartItem['category'] = $freshProduct['category'] ?? '';
+    }
+}
+unset($cartItem);
 $cart = $_SESSION['cart'] ?? [];
 $error = $_SESSION['checkout_error'] ?? '';
 unset($_SESSION['checkout_error']);
