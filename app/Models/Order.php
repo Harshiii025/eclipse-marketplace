@@ -161,8 +161,27 @@ class Order
     {
         $allowed=['pending','confirmed','processing','shipped','delivered','cancelled'];
         if (!in_array($status,$allowed,true)) return false;
-        $stmt=$this->db->prepare("UPDATE orders SET status=:status WHERE id=:id");
-        return $stmt->execute(['id'=>$id,'status'=>$status]);
+        $this->db->beginTransaction();
+        try {
+            $current=$this->db->prepare("SELECT status FROM orders WHERE id=:id FOR UPDATE");
+            $current->execute(['id'=>$id]);
+            $oldStatus=$current->fetchColumn();
+            if ($oldStatus === false) { $this->db->rollBack(); return false; }
+            if ($oldStatus === 'cancelled' && $status !== 'cancelled') { $this->db->rollBack(); return false; }
+            if ($status === 'cancelled' && $oldStatus !== 'cancelled') {
+                $items=$this->db->prepare("SELECT product_id,quantity FROM order_items WHERE order_id=:id AND product_id IS NOT NULL");
+                $items->execute(['id'=>$id]);
+                $restore=$this->db->prepare("UPDATE products SET stock=stock+:quantity WHERE id=:product_id");
+                foreach ($items->fetchAll() as $item) $restore->execute(['quantity'=>$item['quantity'],'product_id'=>$item['product_id']]);
+            }
+            $stmt=$this->db->prepare("UPDATE orders SET status=:status WHERE id=:id");
+            $stmt->execute(['id'=>$id,'status'=>$status]);
+            $this->db->commit();
+            return true;
+        } catch (Throwable $error) {
+            if ($this->db->inTransaction()) $this->db->rollBack();
+            throw $error;
+        }
     }
 
     public function updatePaymentStatus(int $id,string $paymentStatus): bool
