@@ -253,8 +253,9 @@ $pageTitle = "Shop | Eclipse";
                                 <button
                                     type="submit"
                                     class="add-to-cart-btn"
+                                    <?= (int)$product['stock'] < 1 ? 'disabled' : ''; ?>
                                 >
-                                    Add to Cart
+                                    <?= (int)$product['stock'] > 0 ? 'Add to Cart' : 'Sold Out'; ?>
                                 </button>
 
                             </form>
