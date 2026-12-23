@@ -118,6 +118,7 @@ $categories = $controller->index();
                             >
 
                                 <?= Csrf::field(); ?>
+                                <?= Csrf::field(); ?>
                                 <input
                                     type="hidden"
                                     name="action"
@@ -148,6 +149,7 @@ $categories = $controller->index();
                                 style="display:inline;"
                             >
 
+                                <?= Csrf::field(); ?>
                                 <input
                                     type="hidden"
                                     name="action"
