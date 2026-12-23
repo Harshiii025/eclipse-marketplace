@@ -73,6 +73,7 @@ session_start();
 
                 <article class="product-card">
                     <div class="product-card-media">
+                        <img src="assets/images/products/eclipse-oversized-black-tee.jpg" alt="Oversized essential tee">
                         <span>ECLIPSE / 01</span>
                     </div>
 
@@ -90,6 +91,7 @@ session_start();
 
                 <article class="product-card">
                     <div class="product-card-media">
+                        <img src="assets/images/products/eclipse-essential-hoodie.jpg" alt="Heavyweight hoodie">
                         <span>ECLIPSE / 02</span>
                     </div>
 
@@ -107,6 +109,7 @@ session_start();
 
                 <article class="product-card">
                     <div class="product-card-media">
+                        <img src="assets/images/products/eclipse-relaxed-cargo-pants.jpg" alt="Relaxed cargo pants">
                         <span>ECLIPSE / 03</span>
                     </div>
 
@@ -124,6 +127,7 @@ session_start();
 
                 <article class="product-card">
                     <div class="product-card-media">
+                        <img src="assets/images/products/eclipse-oversized-graphic-tee.jpg" alt="Minimal overshirt">
                         <span>ECLIPSE / 04</span>
                     </div>
 
@@ -190,7 +194,7 @@ session_start();
 
 
     <!-- Categories -->
-    <section class="section categories-section">
+    <section class="section categories-section" id="categories">
         <div class="container">
 
             <div class="section-heading">
@@ -234,7 +238,7 @@ session_start();
 
 
     <!-- Brand Story -->
-    <section class="section brand-story">
+    <section class="section brand-story" id="story">
         <div class="container">
 
             <div class="brand-story-grid">
