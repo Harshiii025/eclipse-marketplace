@@ -1,0 +1,6 @@
+<?php
+require_once __DIR__ . '/../../app/Middleware/SellerMiddleware.php';
+require_once __DIR__ . '/../../app/Models/Seller.php';
+$seller=SellerMiddleware::handle();$orders=(new Seller())->orders((int)$seller['id']);
+?>
+<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Seller Orders | ECLIPSE</title><link rel="stylesheet" href="/assets/css/admin.css"></head><body><h1>Orders containing your products</h1><p><a href="index.php">← Seller Studio</a></p><table><thead><tr><th>Order</th><th>Customer</th><th>Products</th><th>Your item total</th><th>Order status</th><th>Date</th></tr></thead><tbody><?php foreach($orders as $o):?><tr><td><?=htmlspecialchars($o['order_number']);?></td><td><?=htmlspecialchars($o['customer_name'] ?? 'Customer');?></td><td><?=htmlspecialchars($o['products']);?> (<?=(int)$o['item_count'];?>)</td><td>₹<?=number_format((float)$o['seller_total'],2);?></td><td><?=htmlspecialchars(ucfirst($o['status']));?></td><td><?=date('d M Y',strtotime($o['created_at']));?></td></tr><?php endforeach;?></tbody></table><?php if(!$orders):?><p>No orders contain your products yet.</p><?php endif;?><p>Order fulfilment status is managed by the marketplace administrator.</p></body></html>
