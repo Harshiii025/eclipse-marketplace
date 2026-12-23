@@ -37,6 +37,22 @@ class Seller
         return $sellerId;
     }
 
+
+    public function updateProfile(int $sellerId,int $userId,array $data): bool
+    {
+        $name=trim((string)($data['store_name'] ?? ''));
+        $slug=trim(preg_replace('/[^a-z0-9]+/','-',strtolower((string)($data['slug'] ?? ''))),'-');
+        if($name===''||$slug==='') throw new InvalidArgumentException('Store name and URL are required.');
+        $stmt=$this->db->prepare("UPDATE seller_profiles SET store_name=:name,slug=:slug,description=:description,
+            phone=:phone,address=:address,city=:city,state=:state WHERE id=:id AND user_id=:user_id");
+        return $stmt->execute([
+            'name'=>$name,'slug'=>$slug,'description'=>trim((string)($data['description'] ?? '')) ?: null,
+            'phone'=>trim((string)($data['phone'] ?? '')) ?: null,'address'=>trim((string)($data['address'] ?? '')) ?: null,
+            'city'=>trim((string)($data['city'] ?? '')) ?: null,'state'=>trim((string)($data['state'] ?? '')) ?: null,
+            'id'=>$sellerId,'user_id'=>$userId
+        ]);
+    }
+
     public function findBySlug(string $slug): ?array
     {
         $stmt=$this->db->prepare("SELECT * FROM seller_profiles WHERE slug=:slug AND status='approved' LIMIT 1");
