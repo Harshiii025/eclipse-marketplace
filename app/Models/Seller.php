@@ -1,0 +1,51 @@
+<?php
+require_once __DIR__ . '/../../config/database.php';
+
+class Seller
+{
+    private PDO $db;
+    public function __construct(){ $this->db=(new Database())->connect(); }
+
+    public function findByUserId(int $userId): ?array
+    {
+        $stmt=$this->db->prepare("SELECT * FROM seller_profiles WHERE user_id=:user_id LIMIT 1");
+        $stmt->execute(['user_id'=>$userId]);
+        return $stmt->fetch() ?: null;
+    }
+
+    public function apply(int $userId,array $data): int
+    {
+        $name=trim((string)($data['store_name'] ?? ''));
+        $slug=strtolower(trim((string)($data['slug'] ?? '')));
+        $slug=preg_replace('/[^a-z0-9]+/','-',$slug);
+        $slug=trim($slug,'-');
+        if($name==='' || $slug==='') throw new InvalidArgumentException('Store name and store URL are required.');
+        $stmt=$this->db->prepare("INSERT INTO seller_profiles
+            (user_id,store_name,slug,description,phone,address,city,state,status)
+            VALUES (:user_id,:store_name,:slug,:description,:phone,:address,:city,:state,'pending')");
+        $stmt->execute([
+            'user_id'=>$userId,'store_name'=>$name,'slug'=>$slug,
+            'description'=>trim((string)($data['description'] ?? '')) ?: null,
+            'phone'=>trim((string)($data['phone'] ?? '')) ?: null,
+            'address'=>trim((string)($data['address'] ?? '')) ?: null,
+            'city'=>trim((string)($data['city'] ?? '')) ?: null,
+            'state'=>trim((string)($data['state'] ?? '')) ?: null
+        ]);
+        $update=$this->db->prepare("UPDATE users SET role='seller' WHERE id=:id");
+        $update->execute(['id'=>$userId]);
+        return (int)$this->db->lastInsertId();
+    }
+
+    public function all(): array
+    {
+        return $this->db->query("SELECT s.*,u.name AS owner_name,u.email AS owner_email
+            FROM seller_profiles s JOIN users u ON u.id=s.user_id ORDER BY s.created_at DESC")->fetchAll();
+    }
+
+    public function updateStatus(int $id,string $status): bool
+    {
+        if(!in_array($status,['pending','approved','rejected','suspended'],true)) return false;
+        $stmt=$this->db->prepare("UPDATE seller_profiles SET status=:status WHERE id=:id");
+        return $stmt->execute(['status'=>$status,'id'=>$id]);
+    }
+}
