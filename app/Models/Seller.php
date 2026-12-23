@@ -31,9 +31,10 @@ class Seller
             'city'=>trim((string)($data['city'] ?? '')) ?: null,
             'state'=>trim((string)($data['state'] ?? '')) ?: null
         ]);
+        $sellerId=(int)$this->db->lastInsertId();
         $update=$this->db->prepare("UPDATE users SET role='seller' WHERE id=:id");
         $update->execute(['id'=>$userId]);
-        return (int)$this->db->lastInsertId();
+        return $sellerId;
     }
 
     public function all(): array
