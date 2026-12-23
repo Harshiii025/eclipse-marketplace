@@ -27,7 +27,7 @@ td{padding:13px 15px;border-top:1px solid var(--line);vertical-align:middle}
 tbody tr:hover{background:#FBFAF7}
 td img{width:54px;height:64px;object-fit:cover;border-radius:7px;background:var(--soft)}
 td a{text-decoration:underline;text-decoration-color:#D5CFC5;text-underline-offset:3px}
-button,.button{display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);font:650 12px/1.2 inherit;cursor:pointer;transition:background .18s,border-color .18s,color .18s}
+button,.button{display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);font:inherit;font-size:12px;font-weight:650;line-height:1.2;cursor:pointer;transition:background .18s,border-color .18s,color .18s}
 button:hover,.button:hover{border-color:var(--accent);color:var(--accent)}
 button[name=status][value=approved],button.primary{border-color:var(--ink);background:var(--ink);color:#fff}
 button[name=status][value=rejected],button.danger{color:var(--danger)}
