@@ -128,6 +128,7 @@ document.addEventListener("DOMContentLoaded", () => {
         formData.append("product_id", productId);
         formData.append("quantity", quantity);
         formData.append("size", selectedSize);
+        formData.append("ajax", "1");
 
 
         try {
