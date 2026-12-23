@@ -1,6 +1,8 @@
 <?php
 
 require_once __DIR__ . '/../app/Controllers/AuthController.php';
+require_once __DIR__ . '/../app/Helpers/Csrf.php';
+Auth::startSession();
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $controller = new AuthController();
@@ -59,6 +61,7 @@ unset($_SESSION['auth_error']);
                 method="POST"
                 action=""
             >
+                <?= Csrf::field(); ?>
 
                 <div class="form-group">
                     <label for="email">Email Address</label>
