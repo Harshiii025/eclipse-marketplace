@@ -7,6 +7,14 @@ require_once __DIR__ . '/../app/Controllers/ProductController.php';
 $controller = new ProductController();
 
 $products = $controller->index();
+$search = trim($_GET['q'] ?? '');
+$categoryFilter = strtolower(trim($_GET['category'] ?? ''));
+if ($search !== '') {
+    $products = array_values(array_filter($products, static fn($p) => stripos($p['name'], $search) !== false || stripos($p['description'] ?? '', $search) !== false || stripos($p['category'] ?? '', $search) !== false));
+}
+if ($categoryFilter !== '') {
+    $products = array_values(array_filter($products, static fn($p) => strtolower(preg_replace('/[^a-z0-9]+/','-', $p['category'] ?? '')) === $categoryFilter));
+}
 
 $pageTitle = "Shop | Eclipse";
 
@@ -145,6 +153,7 @@ $pageTitle = "Shop | Eclipse";
             <!-- PRODUCTS HEADER -->
 
             <div class="shop-products-header">
+                <form class="shop-search-form" method="GET" action="shop.php"><input type="search" name="q" value="<?= htmlspecialchars($search); ?>" placeholder="Search products..." aria-label="Search products"><button type="submit">Search</button></form>
 
                 <p id="product-count">
                     <?= count($products); ?> Products
@@ -190,9 +199,7 @@ $pageTitle = "Shop | Eclipse";
 
                     <article
                         class="product-card"
-                        data-category="<?= htmlspecialchars(
-                            strtolower($product['category'] ?? '')
-                        ); ?>"
+                        data-category="<?= htmlspecialchars(strtolower(preg_replace('/[^a-z0-9]+/', '-', $product['category'] ?? ''))); ?>"
                     >
 
 
