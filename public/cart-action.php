@@ -1,10 +1,13 @@
 <?php
 
 session_start();
+require_once __DIR__ . '/../app/Helpers/Csrf.php';
 
 if (!isset($_SESSION['cart'])) {
     $_SESSION['cart'] = [];
 }
+
+if (!Csrf::verify($_POST['_csrf'] ?? null)) { http_response_code(419); exit('Session expired. Refresh and try again.'); }
 
 $cart = &$_SESSION['cart'];
 
