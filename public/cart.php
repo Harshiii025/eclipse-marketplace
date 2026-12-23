@@ -138,9 +138,11 @@ foreach ($cart as $item) {
                             <!-- PRODUCT IMAGE -->
 
                             <div class="cart-item-image">
-
-                                IMAGE
-
+                                <?php if (!empty($item['image'])): ?>
+                                    <img src="<?= htmlspecialchars($item['image']); ?>" alt="<?= htmlspecialchars($item['name'] ?? 'Product'); ?>">
+                                <?php else: ?>
+                                    <span>ECLIPSE</span>
+                                <?php endif; ?>
                             </div>
 
 
@@ -348,12 +350,7 @@ foreach ($cart as $item) {
                     </div>
 
 
-                    <button
-                        type="button"
-                        class="cart-checkout-btn"
-                    >
-                        Checkout
-                    </button>
+                    <a href="checkout.php" class="cart-checkout-btn">Checkout</a>
 
 
                     <a
