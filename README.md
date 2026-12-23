@@ -31,8 +31,8 @@ UPDATE users SET role = 'admin' WHERE email = 'your-email@example.com';
 Do not use a public default administrator password.
 
 ## Main workflows
-- Customers: register, browse/search/filter products, add items to the session cart, checkout with Cash on Delivery, and view order history.
-- Sellers: create a customer account, apply at `/apply-seller.php`, wait for admin approval, then manage products in `/seller/`. Seller-submitted products are inactive until an administrator approves them in Products.
+- Customers: register, browse/search/filter products, add items to the session cart, checkout with Cash on Delivery, and view order history and cancel eligible unshipped orders.
+- Sellers: create a customer account, apply at `/apply-seller.php`, wait for admin approval, then manage products, store profile, storefront and order visibility in `/seller/`. Seller-submitted products are inactive until an administrator approves them in Products.
 - Administrators: manage products, categories and orders; review seller applications; view customers and dashboard metrics.
 
 ## Checkout and payments
