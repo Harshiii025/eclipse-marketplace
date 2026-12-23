@@ -23,10 +23,12 @@ class Product
         $stmt = $this->db->query(
             "SELECT
                 p.*,
-                c.name AS category_name
+                c.name AS category_name,
+                s.store_name AS store_name,
+                s.slug AS store_slug
              FROM products p
-             LEFT JOIN categories c
-                ON p.category_id = c.id
+             LEFT JOIN categories c ON p.category_id = c.id
+             LEFT JOIN seller_profiles s ON p.seller_id = s.id
              WHERE p.status = 'active'
                AND (p.seller_id IS NULL OR EXISTS (SELECT 1 FROM seller_profiles s WHERE s.id=p.seller_id AND s.status='approved'))
              ORDER BY p.created_at DESC"
@@ -301,6 +303,17 @@ class Product
     {
         $stmt=$this->db->prepare("DELETE FROM products WHERE id=:id AND seller_id=:seller_id");
         return $stmt->execute(['id'=>$productId,'seller_id'=>$sellerId]);
+    }
+
+
+    public function getBySellerId(int $sellerId): array
+    {
+        $stmt=$this->db->prepare("SELECT p.*,c.name AS category_name FROM products p
+            LEFT JOIN categories c ON c.id=p.category_id
+            WHERE p.seller_id=:seller_id AND p.status='active'
+            ORDER BY p.created_at DESC");
+        $stmt->execute(['seller_id'=>$sellerId]);
+        return $stmt->fetchAll();
     }
 
 }
