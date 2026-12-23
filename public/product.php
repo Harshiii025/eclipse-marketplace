@@ -95,6 +95,8 @@ $pageTitle = $product['name'] . ' | Eclipse';
             </p>
 
 
+            <?php if (!empty($product['store_name'])): ?><p class="product-store-link">Sold by <a href="store.php?slug=<?= urlencode($product['store_slug']); ?>"><?= htmlspecialchars($product['store_name']); ?></a></p><?php endif; ?>
+
             <p class="product-description">
 
                 <?= htmlspecialchars($product['description']); ?>
