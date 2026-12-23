@@ -162,10 +162,10 @@ class Order
     {
         $this->db->beginTransaction();
         try {
-            $stmt=$this->db->prepare("SELECT status FROM orders WHERE id=:id AND user_id=:user_id FOR UPDATE");
+            $stmt=$this->db->prepare("SELECT status,payment_status FROM orders WHERE id=:id AND user_id=:user_id FOR UPDATE");
             $stmt->execute(['id'=>$orderId,'user_id'=>$userId]);
-            $status=$stmt->fetchColumn();
-            if (!in_array($status,['pending','confirmed'],true)) {
+            $orderState=$stmt->fetch();
+            if (!$orderState || !in_array($orderState['status'],['pending','confirmed'],true) || $orderState['payment_status'] !== 'pending') {
                 $this->db->rollBack();
                 return false;
             }
@@ -189,12 +189,13 @@ class Order
         if (!in_array($status,$allowed,true)) return false;
         $this->db->beginTransaction();
         try {
-            $current=$this->db->prepare("SELECT status FROM orders WHERE id=:id FOR UPDATE");
+            $current=$this->db->prepare("SELECT status,payment_status FROM orders WHERE id=:id FOR UPDATE");
             $current->execute(['id'=>$id]);
-            $oldStatus=$current->fetchColumn();
-            if ($oldStatus === false) { $this->db->rollBack(); return false; }
+            $currentOrder=$current->fetch();
+            if (!$currentOrder) { $this->db->rollBack(); return false; }
+            $oldStatus=$currentOrder['status'];
             if ($oldStatus === 'cancelled' && $status !== 'cancelled') { $this->db->rollBack(); return false; }
-            if ($status === 'cancelled' && in_array($oldStatus, ['shipped','delivered'], true)) { $this->db->rollBack(); return false; }
+            if ($status === 'cancelled' && (in_array($oldStatus, ['shipped','delivered'], true) || $currentOrder['payment_status'] !== 'pending')) { $this->db->rollBack(); return false; }
             if ($status === 'cancelled' && $oldStatus !== 'cancelled') {
                 $items=$this->db->prepare("SELECT product_id,quantity FROM order_items WHERE order_id=:id AND product_id IS NOT NULL");
                 $items->execute(['id'=>$id]);
