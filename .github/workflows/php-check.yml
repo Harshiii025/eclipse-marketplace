@@ -2,7 +2,7 @@ name: PHP and JavaScript checks
 
 on:
   push:
-    branches: [main, "ui/**"]
+    branches: [main, "ui/**", "audit/**"]
   pull_request:
     branches: [main]
 
