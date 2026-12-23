@@ -28,7 +28,7 @@ document.addEventListener("DOMContentLoaded", () => {
     */
 
 
-    let activeCategory = "all";
+    let activeCategory = document.querySelector(".shop-category.active")?.dataset.category || "all";
 
 
     /*
