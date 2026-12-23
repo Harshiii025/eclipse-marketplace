@@ -2,6 +2,7 @@
 
 require_once __DIR__ . '/../Services/AuthService.php';
 require_once __DIR__ . '/../Helpers/Auth.php';
+require_once __DIR__ . '/../Helpers/Csrf.php';
 
 class AuthController
 {
@@ -21,6 +22,7 @@ class AuthController
             exit('Method Not Allowed');
         }
 
+        if (!Csrf::verify($_POST['_csrf'] ?? null)) { http_response_code(419); exit('Session expired. Please refresh and try again.'); }
         try {
             $userId = $this->auth->register(
                 $_POST['name'] ?? '',
@@ -46,6 +48,7 @@ class AuthController
             exit('Method Not Allowed');
         }
 
+        if (!Csrf::verify($_POST['_csrf'] ?? null)) { http_response_code(419); exit('Session expired. Please refresh and try again.'); }
         $user = $this->auth->login(
             $_POST['email'] ?? '',
             $_POST['password'] ?? ''
