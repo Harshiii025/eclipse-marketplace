@@ -1,6 +1,7 @@
 <?php
 
 session_start();
+require_once __DIR__ . '/../app/Helpers/Csrf.php';
 
 require_once __DIR__ . '/../app/Controllers/ProductController.php';
 
@@ -189,16 +190,18 @@ $pageTitle = $product['name'] . ' | Eclipse';
                  ADD TO CART
                  ================================================= -->
 
+            <?= Csrf::field(); ?>
             <button
                 type="button"
                 class="product-add-to-cart"
                 id="product-add-to-cart"
-                data-product-id="<?= (int) $product['id']; ?>"
+                data-product-id="<?= (int) $product['id']; ?>" <?= (int)$product['stock'] < 1 ? 'disabled' : ''; ?>
                 data-product-name="<?= htmlspecialchars($product['name']); ?>"
                 data-product-category="<?= htmlspecialchars($product['category']); ?>"
                 data-product-price="<?= (float) $product['price']; ?>"
+                data-stock="<?= (int) $product['stock']; ?>"
             >
-                Add to Cart
+                <?= (int)$product['stock'] > 0 ? 'Add to Cart' : 'Sold Out'; ?>
             </button>
 
 
