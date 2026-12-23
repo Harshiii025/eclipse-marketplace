@@ -113,3 +113,15 @@ CREATE TABLE IF NOT EXISTS newsletter_subscribers (
   status ENUM('subscribed','unsubscribed') NOT NULL DEFAULT 'subscribed',
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB;
+
+
+CREATE TABLE IF NOT EXISTS contact_messages (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(120) NOT NULL,
+  email VARCHAR(190) NOT NULL,
+  subject VARCHAR(180) NOT NULL,
+  message TEXT NOT NULL,
+  status ENUM('new','read','closed') NOT NULL DEFAULT 'new',
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_contact_status_created (status,created_at)
+) ENGINE=InnoDB;
