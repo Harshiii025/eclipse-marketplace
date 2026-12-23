@@ -16,15 +16,15 @@
 
             <div>
                 <h3>Help</h3>
-                <a href="#">Contact</a>
-                <a href="#">Shipping</a>
-                <a href="#">Returns</a>
+                <a href="contact.php">Contact</a>
+                <a href="info.php?page=shipping">Shipping</a>
+                <a href="info.php?page=returns">Returns</a>
             </div>
 
             <div>
                 <h3>Legal</h3>
-                <a href="#">Privacy</a>
-                <a href="#">Terms</a>
+                <a href="info.php?page=privacy">Privacy</a>
+                <a href="info.php?page=terms">Terms</a>
             </div>
         </div>
 
