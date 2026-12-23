@@ -1,6 +1,7 @@
 <?php
 
 require_once __DIR__ . '/../../../app/Middleware/AdminMiddleware.php';
+require_once __DIR__ . '/../../../app/Helpers/Csrf.php';
 require_once __DIR__ . '/../../../app/Controllers/AdminProductController.php';
 
 AdminMiddleware::handle();
@@ -55,6 +56,7 @@ $categories = $controller->categories();
         method="POST"
     >
 
+        <?= Csrf::field(); ?>
         <input
             type="hidden"
             name="action"
