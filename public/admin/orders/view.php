@@ -239,6 +239,7 @@ $items = $controller->items($id);
     >
 
         <?= Csrf::field(); ?>
+        <?= Csrf::field(); ?>
         <input
             type="hidden"
             name="action"
@@ -300,6 +301,7 @@ $items = $controller->items($id);
         method="POST"
     >
 
+        <?= Csrf::field(); ?>
         <input
             type="hidden"
             name="action"
