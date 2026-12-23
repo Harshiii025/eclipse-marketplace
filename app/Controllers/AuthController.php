@@ -52,8 +52,10 @@ class AuthController
         );
 
         if (!$user) {
-            http_response_code(401);
-            exit('Invalid email or password.');
+            Auth::startSession();
+            $_SESSION['auth_error'] = 'Invalid email or password. Please try again.';
+            header('Location: /login.php');
+            exit;
         }
 
         Auth::startSession();
