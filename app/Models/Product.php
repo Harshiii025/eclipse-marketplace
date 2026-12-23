@@ -28,6 +28,7 @@ class Product
              LEFT JOIN categories c
                 ON p.category_id = c.id
              WHERE p.status = 'active'
+               AND (p.seller_id IS NULL OR EXISTS (SELECT 1 FROM seller_profiles s WHERE s.id=p.seller_id AND s.status='approved'))
              ORDER BY p.created_at DESC"
         );
 
@@ -45,6 +46,7 @@ class Product
                 ON p.category_id = c.id
              WHERE p.id = :id
              AND p.status = 'active'
+               AND (p.seller_id IS NULL OR EXISTS (SELECT 1 FROM seller_profiles s WHERE s.id=p.seller_id AND s.status='approved'))
              LIMIT 1"
         );
 
