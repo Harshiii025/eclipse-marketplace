@@ -140,6 +140,7 @@ $products = $controller->index();
                             >
 
                                 <?= Csrf::field(); ?>
+                                <?= Csrf::field(); ?>
                                 <input
                                     type="hidden"
                                     name="action"
@@ -168,6 +169,7 @@ $products = $controller->index();
                                 style="display:inline;"
                             >
 
+                                <?= Csrf::field(); ?>
                                 <input
                                     type="hidden"
                                     name="action"
