@@ -29,7 +29,7 @@ $recent=$orders->recentOrders(8);
 <div><small>Seller applications</small><strong><?=$stats['sellers'];?></strong></div>
 </div>
 <h2>Marketplace management</h2><ul>
-<li><a href="products/">Products & inventory</a></li><li><a href="categories/">Categories</a></li><li><a href="orders/">Orders</a></li><li><a href="sellers.php">Seller approvals</a></li><li><a href="customers.php">Customers</a></li><li><a href="products/create.php">Add product</a></li>
+<li><a href="products/">Products & inventory</a></li><li><a href="categories/">Categories</a></li><li><a href="orders/">Orders</a></li><li><a href="sellers.php">Seller approvals</a></li><li><a href="customers.php">Customers</a></li><li><a href="messages.php">Contact messages</a></li><li><a href="products/create.php">Add product</a></li>
 </ul>
 <h2>Recent orders</h2><table><thead><tr><th>Order</th><th>Customer</th><th>Total</th><th>Status</th><th>Date</th><th></th></tr></thead><tbody>
 <?php foreach($recent as $o):?><tr><td><?=htmlspecialchars($o['order_number']);?></td><td><?=htmlspecialchars($o['customer_name'] ?? 'Customer');?></td><td>₹<?=number_format((float)$o['total'],2);?></td><td><?=htmlspecialchars(ucfirst($o['status']));?></td><td><?=date('d M Y',strtotime($o['created_at']));?></td><td><a href="orders/view.php?id=<?=(int)$o['id'];?>">Open</a></td></tr><?php endforeach;?>
