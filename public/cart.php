@@ -1,6 +1,7 @@
 <?php
 
 session_start();
+require_once __DIR__ . '/../app/Helpers/Csrf.php';
 
 $cart = $_SESSION['cart'] ?? [];
 
@@ -83,6 +84,8 @@ foreach ($cart as $item) {
         </div>
 
 
+        <?php if (!empty($_SESSION['cart_error'])): ?><div class="auth-message error"><?= htmlspecialchars($_SESSION['cart_error']); unset($_SESSION['cart_error']); ?></div><?php endif; ?>
+
         <?php if (empty($cart)): ?>
 
             <div class="cart-empty">
@@ -138,9 +141,11 @@ foreach ($cart as $item) {
                             <!-- PRODUCT IMAGE -->
 
                             <div class="cart-item-image">
-
-                                IMAGE
-
+                                <?php if (!empty($item['image'])): ?>
+                                    <img src="<?= htmlspecialchars($item['image']); ?>" alt="<?= htmlspecialchars($item['name'] ?? 'Product'); ?>">
+                                <?php else: ?>
+                                    <span>ECLIPSE</span>
+                                <?php endif; ?>
                             </div>
 
 
@@ -155,6 +160,7 @@ foreach ($cart as $item) {
                                 <h3>
                                     <?= htmlspecialchars($item['name'] ?? 'Product'); ?>
                                 </h3>
+                                <small>Size: <?= htmlspecialchars($item['size'] ?? 'M'); ?></small>
 
                                 <span class="cart-item-price">
                                     ₹<?= number_format($price); ?>
@@ -172,6 +178,8 @@ foreach ($cart as $item) {
                                             method="POST"
                                         >
 
+                                            <?= Csrf::field(); ?>
+                                            <?= Csrf::field(); ?>
                                             <input
                                                 type="hidden"
                                                 name="action"
@@ -205,6 +213,7 @@ foreach ($cart as $item) {
                                             method="POST"
                                         >
 
+                                            <?= Csrf::field(); ?>
                                             <input
                                                 type="hidden"
                                                 name="action"
@@ -348,12 +357,7 @@ foreach ($cart as $item) {
                     </div>
 
 
-                    <button
-                        type="button"
-                        class="cart-checkout-btn"
-                    >
-                        Checkout
-                    </button>
+                    <a href="checkout.php" class="cart-checkout-btn">Checkout</a>
 
 
                     <a

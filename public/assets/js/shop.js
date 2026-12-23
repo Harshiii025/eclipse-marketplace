@@ -28,7 +28,7 @@ document.addEventListener("DOMContentLoaded", () => {
     */
 
 
-    let activeCategory = "all";
+    let activeCategory = document.querySelector(".shop-category.active")?.dataset.category || "all";
 
 
     /*
@@ -105,8 +105,9 @@ document.addEventListener("DOMContentLoaded", () => {
                 sortSelect.value;
 
 
-            if (
-                sortValue === "price-low" ||
+            if (sortValue === "newest") {
+                cards.sort((a, b) => Number(b.dataset.created || 0) - Number(a.dataset.created || 0));
+            } else if (sortValue === "price-low" ||
                 sortValue === "price-high"
             ) {
 
@@ -138,12 +139,10 @@ document.addEventListener("DOMContentLoaded", () => {
                 });
 
 
-                cards.forEach(card => {
+            }
 
-                    productGrid.appendChild(card);
-
-                });
-
+            if (sortValue === "newest" || sortValue === "price-low" || sortValue === "price-high") {
+                cards.forEach(card => productGrid.appendChild(card));
             }
 
         }

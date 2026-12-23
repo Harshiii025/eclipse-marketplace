@@ -1,6 +1,8 @@
 <?php
 
 require_once __DIR__ . '/../app/Controllers/AuthController.php';
+require_once __DIR__ . '/../app/Helpers/Csrf.php';
+Auth::startSession();
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $controller = new AuthController();
@@ -8,6 +10,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $registered = isset($_GET['registered']);
+$authError = $_SESSION['auth_error'] ?? null;
+unset($_SESSION['auth_error']);
 ?>
 
 <!DOCTYPE html>
@@ -40,6 +44,10 @@ $registered = isset($_GET['registered']);
                 </p>
             </div>
 
+            <?php if ($authError): ?>
+                <div class="auth-message error"><?= htmlspecialchars($authError); ?></div>
+            <?php endif; ?>
+
             <?php if ($registered): ?>
 
                 <div class="auth-message success">
@@ -53,6 +61,7 @@ $registered = isset($_GET['registered']);
                 method="POST"
                 action=""
             >
+                <?= Csrf::field(); ?>
 
                 <div class="form-group">
                     <label for="email">Email Address</label>
@@ -88,6 +97,7 @@ $registered = isset($_GET['registered']);
             </form>
 
             <p class="auth-footer">
+                Want to sell with ECLIPSE? <a href="/apply-seller.php">Apply as a seller</a><br><br>
                 Don't have an account?
                 <a href="/register.php">Create an account</a>
             </p>

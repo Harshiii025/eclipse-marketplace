@@ -2,6 +2,7 @@
 
 require_once __DIR__ . '/../app/Controllers/AuthController.php';
 require_once __DIR__ . '/../app/Helpers/Auth.php';
+require_once __DIR__ . '/../app/Helpers/Csrf.php';
 
 Auth::startSession();
 
@@ -94,6 +95,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 method="POST"
                 action=""
             >
+                <?= Csrf::field(); ?>
 
 
                 <!-- Full Name -->

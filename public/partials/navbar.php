@@ -55,13 +55,17 @@ if (isset($_SESSION['cart'])) {
             <?php if ($user): ?>
 
                 <!-- Logged-in user -->
-                <span class="nav-welcome">Hi, <?= htmlspecialchars($user['name'] ?? 'there'); ?></span>
+                <a href="<?= ($user['role'] ?? '') === 'admin' ? '/admin/' : ((($user['role'] ?? '') === 'seller') ? '/seller/' : '/account.php'); ?>"> <?= ($user['role'] ?? '') === 'admin' ? 'Admin' : ((($user['role'] ?? '') === 'seller') ? 'Seller Studio' : 'Account'); ?> </a>
+
+                <?php if (($user['role'] ?? '') === 'customer'): ?><a href="apply-seller.php">Sell with us</a><?php endif; ?>
 
                 <a href="logout.php">
                     Logout
                 </a>
 
             <?php else: ?>
+
+                <a href="apply-seller.php">Sell with us</a>
 
                 <!-- Guest user -->
                 <a href="login.php">

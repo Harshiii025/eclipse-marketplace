@@ -1,12 +1,21 @@
 <?php
 
 session_start();
+require_once __DIR__ . '/../app/Helpers/Csrf.php';
 
 require_once __DIR__ . '/../app/Controllers/ProductController.php';
 
 $controller = new ProductController();
 
 $products = $controller->index();
+$search = trim($_GET['q'] ?? '');
+$categoryFilter = strtolower(trim($_GET['category'] ?? ''));
+if ($search !== '') {
+    $products = array_values(array_filter($products, static fn($p) => stripos($p['name'], $search) !== false || stripos($p['description'] ?? '', $search) !== false || stripos($p['category'] ?? '', $search) !== false));
+}
+if ($categoryFilter !== '') {
+    $products = array_values(array_filter($products, static fn($p) => trim(preg_replace('/[^a-z0-9]+/','-', strtolower($p['category'] ?? '')), '-') === $categoryFilter));
+}
 
 $pageTitle = "Shop | Eclipse";
 
@@ -89,45 +98,10 @@ $pageTitle = "Shop | Eclipse";
                     Category
                 </h3>
 
-                <a
-    href="#"
-    class="shop-category active"
-    data-category="all"
->
-    All
-</a>
-
-<a
-    href="#"
-    class="shop-category"
-    data-category="t-shirts"
->
-    T-Shirts
-</a>
-
-<a
-    href="#"
-    class="shop-category"
-    data-category="bottomwear"
->
-    Bottomwear
-</a>
-
-<a
-    href="#"
-    class="shop-category"
-    data-category="hoodies"
->
-    Hoodies
-</a>
-
-<a
-    href="#"
-    class="shop-category"
-    data-category="sweatshirts"
->
-    Sweatshirts
-</a>
+                <a href="shop.php" class="shop-category <?= $categoryFilter === '' ? 'active' : ''; ?>" data-category="all">All</a>
+<?php require_once __DIR__ . '/../app/Models/Category.php'; foreach ((new Category())->getAll() as $category): ?>
+<a href="shop.php?category=<?= urlencode($category['slug']); ?>" class="shop-category <?= $categoryFilter === $category['slug'] ? 'active' : ''; ?>" data-category="<?= htmlspecialchars($category['slug']); ?>"><?= htmlspecialchars($category['name']); ?></a>
+<?php endforeach; ?>
 
             </div>
 
@@ -145,6 +119,7 @@ $pageTitle = "Shop | Eclipse";
             <!-- PRODUCTS HEADER -->
 
             <div class="shop-products-header">
+                <form class="shop-search-form" method="GET" action="shop.php"><input type="search" name="q" value="<?= htmlspecialchars($search); ?>" placeholder="Search products..." aria-label="Search products"><button type="submit">Search</button></form>
 
                 <p id="product-count">
                     <?= count($products); ?> Products
@@ -190,9 +165,7 @@ $pageTitle = "Shop | Eclipse";
 
                     <article
                         class="product-card"
-                        data-category="<?= htmlspecialchars(
-                            strtolower($product['category'] ?? '')
-                        ); ?>"
+                        data-category="<?= htmlspecialchars(trim(preg_replace('/[^a-z0-9]+/', '-', strtolower($product['category'] ?? '')), '-')); ?>" data-created="<?= strtotime($product['created_at'] ?? 'now'); ?>"
                     >
 
 
@@ -248,6 +221,7 @@ $pageTitle = "Shop | Eclipse";
                                 <?= htmlspecialchars(
                                     $product['category'] ?? ''
                                 ); ?>
+                                <?php if (!empty($product['store_name'])): ?> · <a href="store.php?slug=<?= urlencode($product['store_slug']); ?>"><?= htmlspecialchars($product['store_name']); ?></a><?php endif; ?>
                             </p>
 
 
@@ -268,6 +242,7 @@ $pageTitle = "Shop | Eclipse";
                                 method="POST"
                             >
 
+                                <?= Csrf::field(); ?>
                                 <input
                                     type="hidden"
                                     name="product_id"
@@ -278,8 +253,9 @@ $pageTitle = "Shop | Eclipse";
                                 <button
                                     type="submit"
                                     class="add-to-cart-btn"
+                                    <?= (int)$product['stock'] < 1 ? 'disabled' : ''; ?>
                                 >
-                                    Add to Cart
+                                    <?= (int)$product['stock'] > 0 ? 'Add to Cart' : 'Sold Out'; ?>
                                 </button>
 
                             </form>

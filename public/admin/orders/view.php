@@ -1,6 +1,7 @@
 <?php
 
 require_once __DIR__ . '/../../../app/Middleware/AdminMiddleware.php';
+require_once __DIR__ . '/../../../app/Helpers/Csrf.php';
 require_once __DIR__ . '/../../../app/Controllers/AdminOrderController.php';
 
 AdminMiddleware::handle();
@@ -237,6 +238,8 @@ $items = $controller->items($id);
         method="POST"
     >
 
+        <?= Csrf::field(); ?>
+        <?= Csrf::field(); ?>
         <input
             type="hidden"
             name="action"
@@ -298,6 +301,7 @@ $items = $controller->items($id);
         method="POST"
     >
 
+        <?= Csrf::field(); ?>
         <input
             type="hidden"
             name="action"
