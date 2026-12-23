@@ -157,6 +157,32 @@ class Order
         return $stmt->fetchAll();
     }
 
+
+    public function cancelByUser(int $orderId,int $userId): bool
+    {
+        $this->db->beginTransaction();
+        try {
+            $stmt=$this->db->prepare("SELECT status FROM orders WHERE id=:id AND user_id=:user_id FOR UPDATE");
+            $stmt->execute(['id'=>$orderId,'user_id'=>$userId]);
+            $status=$stmt->fetchColumn();
+            if (!in_array($status,['pending','confirmed'],true)) {
+                $this->db->rollBack();
+                return false;
+            }
+            $items=$this->db->prepare("SELECT product_id,quantity FROM order_items WHERE order_id=:id AND product_id IS NOT NULL");
+            $items->execute(['id'=>$orderId]);
+            $restore=$this->db->prepare("UPDATE products SET stock=stock+:quantity WHERE id=:product_id");
+            foreach($items->fetchAll() as $item) $restore->execute(['quantity'=>$item['quantity'],'product_id'=>$item['product_id']]);
+            $update=$this->db->prepare("UPDATE orders SET status='cancelled' WHERE id=:id AND user_id=:user_id");
+            $update->execute(['id'=>$orderId,'user_id'=>$userId]);
+            $this->db->commit();
+            return $update->rowCount()===1;
+        } catch(Throwable $error) {
+            if($this->db->inTransaction()) $this->db->rollBack();
+            throw $error;
+        }
+    }
+
     public function updateStatus(int $id,string $status): bool
     {
         $allowed=['pending','confirmed','processing','shipped','delivered','cancelled'];
@@ -168,6 +194,7 @@ class Order
             $oldStatus=$current->fetchColumn();
             if ($oldStatus === false) { $this->db->rollBack(); return false; }
             if ($oldStatus === 'cancelled' && $status !== 'cancelled') { $this->db->rollBack(); return false; }
+            if ($status === 'cancelled' && in_array($oldStatus, ['shipped','delivered'], true)) { $this->db->rollBack(); return false; }
             if ($status === 'cancelled' && $oldStatus !== 'cancelled') {
                 $items=$this->db->prepare("SELECT product_id,quantity FROM order_items WHERE order_id=:id AND product_id IS NOT NULL");
                 $items->execute(['id'=>$id]);
