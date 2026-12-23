@@ -1,6 +1,7 @@
 <?php
 
 require_once __DIR__ . '/../../../app/Middleware/AdminMiddleware.php';
+require_once __DIR__ . '/../../../app/Helpers/Csrf.php';
 
 AdminMiddleware::handle();
 
@@ -39,6 +40,7 @@ AdminMiddleware::handle();
         method="POST"
     >
 
+        <?= Csrf::field(); ?>
         <input
             type="hidden"
             name="action"
