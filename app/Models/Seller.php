@@ -37,6 +37,25 @@ class Seller
         return $sellerId;
     }
 
+    public function findBySlug(string $slug): ?array
+    {
+        $stmt=$this->db->prepare("SELECT * FROM seller_profiles WHERE slug=:slug AND status='approved' LIMIT 1");
+        $stmt->execute(['slug'=>$slug]);
+        return $stmt->fetch() ?: null;
+    }
+
+    public function orders(int $sellerId): array
+    {
+        $stmt=$this->db->prepare("SELECT o.id,o.order_number,o.status,o.payment_status,o.created_at,
+            u.name AS customer_name,COUNT(oi.id) AS item_count,SUM(oi.subtotal) AS seller_total,
+            GROUP_CONCAT(oi.product_name SEPARATOR ', ') AS products
+            FROM order_items oi JOIN orders o ON o.id=oi.order_id
+            JOIN products p ON p.id=oi.product_id LEFT JOIN users u ON u.id=o.user_id
+            WHERE p.seller_id=:seller_id GROUP BY o.id ORDER BY o.created_at DESC");
+        $stmt->execute(['seller_id'=>$sellerId]);
+        return $stmt->fetchAll();
+    }
+
     public function all(): array
     {
         return $this->db->query("SELECT s.*,u.name AS owner_name,u.email AS owner_email
