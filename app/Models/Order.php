@@ -105,7 +105,7 @@ class Order
                  VALUES (:order_id,:product_id,:product_name,:product_price,:product_image,:size,:quantity,:subtotal)"
             );
             $decrementStock = $this->db->prepare(
-                "UPDATE products SET stock=stock-:quantity WHERE id=:id AND stock>=:quantity"
+                "UPDATE products SET stock=stock-:qty WHERE id=:id AND stock>=:available"
             );
             foreach ($items as $item) {
                 $insertItem->execute([
@@ -118,7 +118,7 @@ class Order
                     'quantity' => $item['quantity'],
                     'subtotal' => $item['subtotal']
                 ]);
-                $decrementStock->execute(['quantity' => $item['quantity'], 'id' => $item['id']]);
+                $decrementStock->execute(['qty' => $item['quantity'], 'available' => $item['quantity'], 'id' => $item['id']]);
                 if ($decrementStock->rowCount() !== 1) {
                     throw new RuntimeException('Stock changed while placing the order. Please try again.');
                 }
