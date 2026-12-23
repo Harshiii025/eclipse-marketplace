@@ -1,195 +1,39 @@
 <?php
-
-session_start();
-
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    header('Location: shop.php');
-    exit;
+require_once __DIR__ . '/../app/Controllers/ProductController.php';
+if (session_status() !== PHP_SESSION_ACTIVE) session_start();
+$isAjax = ($_POST['ajax'] ?? '') === '1' || strtolower($_SERVER['HTTP_ACCEPT'] ?? '') === 'application/json';
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') { header('Location: shop.php'); exit; }
+$productId=(int)($_POST['product_id'] ?? 0);
+$quantity=max(1,min(20,(int)($_POST['quantity'] ?? 1)));
+$size=strtoupper(trim((string)($_POST['size'] ?? 'M')));
+if (!in_array($size,['XS','S','M','L','XL','XXL'],true)) $size='M';
+$product=(new ProductController())->show($productId);
+if (!$product) {
+    if ($isAjax) { header('Content-Type: application/json'); http_response_code(404); echo json_encode(['success'=>false,'message'=>'Product not found.']); exit; }
+    header('Location: shop.php'); exit;
 }
-
-
-/*
-|--------------------------------------------------------------------------
-| Get Product ID
-|--------------------------------------------------------------------------
-*/
-
-$productId = isset($_POST['product_id'])
-    ? (int) $_POST['product_id']
-    : 0;
-
-
-/*
-|--------------------------------------------------------------------------
-| Product List
-|--------------------------------------------------------------------------
-*/
-
-$products = [
-
-    1 => [
-        'name' => 'Essential Oversized Tee',
-        'category' => 'MEN / T-SHIRTS',
-        'price' => 1499
-    ],
-
-    2 => [
-        'name' => 'Classic Relaxed Shirt',
-        'category' => 'MEN / SHIRTS',
-        'price' => 1999
-    ],
-
-    3 => [
-        'name' => 'Minimal Zip Hoodie',
-        'category' => 'MEN / HOODIES',
-        'price' => 2499
-    ],
-
-    4 => [
-        'name' => 'Wide Leg Trousers',
-        'category' => 'MEN / PANTS',
-        'price' => 2199
-    ],
-
-    5 => [
-        'name' => 'Oversized Oxford',
-        'category' => 'MEN / SHIRTS',
-        'price' => 1899
-    ],
-
-    6 => [
-        'name' => 'Everyday Cargo',
-        'category' => 'MEN / PANTS',
-        'price' => 2299
-    ]
-
-];
-
-
-/*
-|--------------------------------------------------------------------------
-| Check Product
-|--------------------------------------------------------------------------
-*/
-
-if (!isset($products[$productId])) {
-    header('Location: shop.php');
-    exit;
+if ((int)$product['stock'] < 1 || (int)$product['stock'] < $quantity) {
+    if ($isAjax) { header('Content-Type: application/json'); http_response_code(409); echo json_encode(['success'=>false,'message'=>'Not enough stock available.']); exit; }
+    $_SESSION['cart_error']='Not enough stock available.';
+    header('Location: shop.php'); exit;
 }
-
-
-$product = $products[$productId];
-
-
-/*
-|--------------------------------------------------------------------------
-| Quantity
-|--------------------------------------------------------------------------
-*/
-
-$quantity = isset($_POST['quantity'])
-    ? (int) $_POST['quantity']
-    : 1;
-
-if ($quantity < 1) {
-    $quantity = 1;
-}
-
-
-/*
-|--------------------------------------------------------------------------
-| Size
-|--------------------------------------------------------------------------
-*/
-
-$size = isset($_POST['size'])
-    ? trim($_POST['size'])
-    : 'M';
-
-if ($size === '') {
-    $size = 'M';
-}
-
-
-/*
-|--------------------------------------------------------------------------
-| Create Cart
-|--------------------------------------------------------------------------
-*/
-
-if (!isset($_SESSION['cart'])) {
-    $_SESSION['cart'] = [];
-}
-
-
-/*
-|--------------------------------------------------------------------------
-| Check if product already exists
-|--------------------------------------------------------------------------
-*/
-
-$found = false;
-
-foreach ($_SESSION['cart'] as $index => $item) {
-
-    $existingId = isset($item['id'])
-        ? (int) $item['id']
-        : 0;
-
-    $existingSize = isset($item['size'])
-        ? $item['size']
-        : 'M';
-
-
-    if (
-        $existingId === $productId &&
-        $existingSize === $size
-    ) {
-
-        if (!isset($_SESSION['cart'][$index]['quantity'])) {
-            $_SESSION['cart'][$index]['quantity'] = 1;
+if (!isset($_SESSION['cart'])) $_SESSION['cart']=[];
+$found=false;
+foreach ($_SESSION['cart'] as &$item) {
+    if ((int)($item['id'] ?? 0)===$productId && ($item['size'] ?? 'M')===$size) {
+        $newQuantity=(int)($item['quantity'] ?? 1)+$quantity;
+        if ($newQuantity > (int)$product['stock']) {
+            unset($item);
+            if ($isAjax) { header('Content-Type: application/json'); http_response_code(409); echo json_encode(['success'=>false,'message'=>'Cart quantity exceeds available stock.']); exit; }
+            header('Location: cart.php'); exit;
         }
-
-        $_SESSION['cart'][$index]['quantity'] += $quantity;
-
-        $found = true;
-
+        $item['quantity']=$newQuantity;
+        $found=true;
         break;
     }
 }
-
-
-/*
-|--------------------------------------------------------------------------
-| Add New Product
-|--------------------------------------------------------------------------
-*/
-
-if (!$found) {
-
-    $_SESSION['cart'][] = [
-
-        'id' => $productId,
-
-        'name' => $product['name'],
-
-        'category' => $product['category'],
-
-        'price' => $product['price'],
-
-        'quantity' => $quantity,
-
-        'size' => $size
-
-    ];
-}
-
-
-/*
-|--------------------------------------------------------------------------
-| Redirect to Cart
-|--------------------------------------------------------------------------
-*/
-
-header('Location: cart.php');
-exit;
+unset($item);
+if (!$found) $_SESSION['cart'][]=['id'=>$productId,'name'=>$product['name'],'category'=>$product['category'] ?? '','price'=>(float)$product['price'],'image'=>$product['image'] ?? '','quantity'=>$quantity,'size'=>$size];
+$totalItems=array_sum(array_map(static fn($i)=>(int)($i['quantity'] ?? 1),$_SESSION['cart']));
+if ($isAjax) { header('Content-Type: application/json'); echo json_encode(['success'=>true,'totalItems'=>$totalItems,'message'=>'Added to your bag.']); exit; }
+header('Location: cart.php'); exit;
