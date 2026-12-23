@@ -306,7 +306,8 @@ class Product
 
     public function deleteForSeller(int $sellerId,int $productId): bool
     {
-        $stmt=$this->db->prepare("DELETE FROM products WHERE id=:id AND seller_id=:seller_id");
+        // Preserve historical order-item links; removing a listing is a soft delete.
+        $stmt=$this->db->prepare("UPDATE products SET status='inactive' WHERE id=:id AND seller_id=:seller_id");
         return $stmt->execute(['id'=>$productId,'seller_id'=>$sellerId]);
     }
 
