@@ -194,7 +194,7 @@ session_start();
 
 
     <!-- Categories -->
-    <section class="section categories-section">
+    <section class="section categories-section" id="categories">
         <div class="container">
 
             <div class="section-heading">
@@ -238,7 +238,7 @@ session_start();
 
 
     <!-- Brand Story -->
-    <section class="section brand-story">
+    <section class="section brand-story" id="story">
         <div class="container">
 
             <div class="brand-story-grid">
