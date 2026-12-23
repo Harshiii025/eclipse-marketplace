@@ -222,7 +222,7 @@ $featuredProducts = array_slice((new ProductController())->index(), 0, 4);
 
 
     <!-- Newsletter CTA -->
-    <section class="section newsletter-section">
+    <section class="section newsletter-section" id="newsletter">
         <div class="container newsletter-content">
 
             <p class="hero-eyebrow">
@@ -234,7 +234,7 @@ $featuredProducts = array_slice((new ProductController())->index(), 0, 4);
                 <span>discover what’s next.</span>
             </h2>
 
-            <?php if (isset($_GET['newsletter'])): ?><p class="newsletter-feedback"><?= $_GET['newsletter'] === 'subscribed' ? 'You are on the list. Thank you.' : 'That email is already subscribed.'; ?></p><?php endif; ?>
+            <?php if (isset($_GET['newsletter'])): ?><p class="newsletter-feedback"><?= $_GET['newsletter'] === 'subscribed' ? 'You are on the list. Thank you.' : ($_GET['newsletter'] === 'exists' ? 'That email is already subscribed.' : 'Please enter a valid email address.'); ?></p><?php endif; ?>
 
             <form class="newsletter-form" method="POST" action="newsletter.php">
                 <?= Csrf::field(); ?>
