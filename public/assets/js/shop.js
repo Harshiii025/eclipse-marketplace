@@ -105,8 +105,9 @@ document.addEventListener("DOMContentLoaded", () => {
                 sortSelect.value;
 
 
-            if (
-                sortValue === "price-low" ||
+            if (sortValue === "newest") {
+                cards.sort((a, b) => Number(b.dataset.created || 0) - Number(a.dataset.created || 0));
+            } else if (sortValue === "price-low" ||
                 sortValue === "price-high"
             ) {
 
