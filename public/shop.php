@@ -1,6 +1,7 @@
 <?php
 
 session_start();
+require_once __DIR__ . '/../app/Helpers/Csrf.php';
 
 require_once __DIR__ . '/../app/Controllers/ProductController.php';
 
@@ -240,6 +241,7 @@ $pageTitle = "Shop | Eclipse";
                                 method="POST"
                             >
 
+                                <?= Csrf::field(); ?>
                                 <input
                                     type="hidden"
                                     name="product_id"
