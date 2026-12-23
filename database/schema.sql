@@ -105,3 +105,11 @@ INSERT IGNORE INTO categories (name,slug,description) VALUES
 ('Bottomwear','bottomwear','Trousers, cargos and everyday bottoms.'),
 ('Sweatshirts','sweatshirts','Comfort-led sweatshirt styles.'),
 ('Shirts','shirts','Contemporary shirts and overshirts.');
+
+
+CREATE TABLE IF NOT EXISTS newsletter_subscribers (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  email VARCHAR(190) NOT NULL UNIQUE,
+  status ENUM('subscribed','unsubscribed') NOT NULL DEFAULT 'subscribed',
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
