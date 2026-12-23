@@ -158,6 +158,7 @@ foreach ($cart as $item) {
                                 <h3>
                                     <?= htmlspecialchars($item['name'] ?? 'Product'); ?>
                                 </h3>
+                                <small>Size: <?= htmlspecialchars($item['size'] ?? 'M'); ?></small>
 
                                 <span class="cart-item-price">
                                     ₹<?= number_format($price); ?>
