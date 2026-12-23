@@ -8,6 +8,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $registered = isset($_GET['registered']);
+$authError = $_SESSION['auth_error'] ?? null;
+unset($_SESSION['auth_error']);
 ?>
 
 <!DOCTYPE html>
@@ -39,6 +41,10 @@ $registered = isset($_GET['registered']);
                     Sign in to continue shopping with Eclipse.
                 </p>
             </div>
+
+            <?php if ($authError): ?>
+                <div class="auth-message error"><?= htmlspecialchars($authError); ?></div>
+            <?php endif; ?>
 
             <?php if ($registered): ?>
 
@@ -88,6 +94,7 @@ $registered = isset($_GET['registered']);
             </form>
 
             <p class="auth-footer">
+                Want to sell with ECLIPSE? <a href="/apply-seller.php">Apply as a seller</a><br><br>
                 Don't have an account?
                 <a href="/register.php">Create an account</a>
             </p>
