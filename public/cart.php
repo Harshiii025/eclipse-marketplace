@@ -1,6 +1,7 @@
 <?php
 
 session_start();
+require_once __DIR__ . '/../app/Helpers/Csrf.php';
 
 $cart = $_SESSION['cart'] ?? [];
 
@@ -174,6 +175,7 @@ foreach ($cart as $item) {
                                             method="POST"
                                         >
 
+                                            <?= Csrf::field(); ?>
                                             <input
                                                 type="hidden"
                                                 name="action"
