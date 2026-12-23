@@ -199,7 +199,7 @@ $pageTitle = "Shop | Eclipse";
 
                     <article
                         class="product-card"
-                        data-category="<?= htmlspecialchars(strtolower(preg_replace('/[^a-z0-9]+/', '-', $product['category'] ?? ''))); ?>"
+                        data-category="<?= htmlspecialchars(strtolower(preg_replace('/[^a-z0-9]+/', '-', $product['category'] ?? ''))); ?>" data-created="<?= strtotime($product['created_at'] ?? 'now'); ?>"
                     >
 
 
