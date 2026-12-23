@@ -254,4 +254,51 @@ class Product
             'id' => $id
         ]);
     }
+
+    public function getAllForSeller(int $sellerId): array
+    {
+        $stmt=$this->db->prepare("SELECT p.*,c.name AS category_name FROM products p
+            LEFT JOIN categories c ON c.id=p.category_id WHERE p.seller_id=:seller_id ORDER BY p.created_at DESC");
+        $stmt->execute(['seller_id'=>$sellerId]);
+        return $stmt->fetchAll();
+    }
+
+    public function createForSeller(int $sellerId,array $data): int
+    {
+        $stmt=$this->db->prepare("INSERT INTO products
+            (seller_id,name,slug,description,price,compare_price,image,category_id,stock,status)
+            VALUES (:seller_id,:name,:slug,:description,:price,:compare_price,:image,:category_id,:stock,'inactive')");
+        $stmt->execute([
+            'seller_id'=>$sellerId,
+            'name'=>trim($data['name']),
+            'slug'=>trim($data['slug']),
+            'description'=>trim($data['description'] ?? '') ?: null,
+            'price'=>(float)$data['price'],
+            'compare_price'=>($data['compare_price'] ?? '') !== '' ? (float)$data['compare_price'] : null,
+            'image'=>$data['image'] ?? null,
+            'category_id'=>(int)$data['category_id'],
+            'stock'=>(int)$data['stock']
+        ]);
+        return (int)$this->db->lastInsertId();
+    }
+
+    public function updateForSeller(int $sellerId,int $productId,array $data): bool
+    {
+        $stmt=$this->db->prepare("UPDATE products SET name=:name,slug=:slug,description=:description,
+            price=:price,compare_price=:compare_price,image=:image,category_id=:category_id,stock=:stock
+            WHERE id=:id AND seller_id=:seller_id");
+        return $stmt->execute([
+            'id'=>$productId,'seller_id'=>$sellerId,'name'=>trim($data['name']),
+            'slug'=>trim($data['slug']),'description'=>trim($data['description'] ?? '') ?: null,
+            'price'=>(float)$data['price'],'compare_price'=>($data['compare_price'] ?? '') !== '' ? (float)$data['compare_price'] : null,
+            'image'=>$data['image'] ?? null,'category_id'=>(int)$data['category_id'],'stock'=>(int)$data['stock']
+        ]);
+    }
+
+    public function deleteForSeller(int $sellerId,int $productId): bool
+    {
+        $stmt=$this->db->prepare("DELETE FROM products WHERE id=:id AND seller_id=:seller_id");
+        return $stmt->execute(['id'=>$productId,'seller_id'=>$sellerId]);
+    }
+
 }
