@@ -97,45 +97,10 @@ $pageTitle = "Shop | Eclipse";
                     Category
                 </h3>
 
-                <a
-    href="#"
-    class="shop-category active"
-    data-category="all"
->
-    All
-</a>
-
-<a
-    href="#"
-    class="shop-category"
-    data-category="t-shirts"
->
-    T-Shirts
-</a>
-
-<a
-    href="#"
-    class="shop-category"
-    data-category="bottomwear"
->
-    Bottomwear
-</a>
-
-<a
-    href="#"
-    class="shop-category"
-    data-category="hoodies"
->
-    Hoodies
-</a>
-
-<a
-    href="#"
-    class="shop-category"
-    data-category="sweatshirts"
->
-    Sweatshirts
-</a>
+                <a href="shop.php" class="shop-category <?= $categoryFilter === '' ? 'active' : ''; ?>" data-category="all">All</a>
+<?php require_once __DIR__ . '/../app/Models/Category.php'; foreach ((new Category())->getAll() as $category): ?>
+<a href="shop.php?category=<?= urlencode($category['slug']); ?>" class="shop-category <?= $categoryFilter === $category['slug'] ? 'active' : ''; ?>" data-category="<?= htmlspecialchars($category['slug']); ?>"><?= htmlspecialchars($category['name']); ?></a>
+<?php endforeach; ?>
 
             </div>
 
