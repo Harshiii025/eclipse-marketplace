@@ -11,14 +11,14 @@ document.addEventListener("DOMContentLoaded", () => {
     const quantityDisplay = document.getElementById("quantity");
 
     let quantity = 1;
+    const stockLimit = Number(document.getElementById("product-add-to-cart")?.dataset.stock || 0);
 
 
     if (plusButton) {
 
         plusButton.addEventListener("click", () => {
 
-            quantity++;
-
+            if (quantity < stockLimit) quantity++;
             quantityDisplay.textContent = quantity;
 
         });
@@ -129,6 +129,7 @@ document.addEventListener("DOMContentLoaded", () => {
         formData.append("quantity", quantity);
         formData.append("size", selectedSize);
         formData.append("ajax", "1");
+        formData.append("_csrf", document.querySelector('input[name="_csrf"]')?.value || "");
 
 
         try {
