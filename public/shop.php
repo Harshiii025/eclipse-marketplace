@@ -14,7 +14,7 @@ if ($search !== '') {
     $products = array_values(array_filter($products, static fn($p) => stripos($p['name'], $search) !== false || stripos($p['description'] ?? '', $search) !== false || stripos($p['category'] ?? '', $search) !== false));
 }
 if ($categoryFilter !== '') {
-    $products = array_values(array_filter($products, static fn($p) => strtolower(preg_replace('/[^a-z0-9]+/','-', $p['category'] ?? '')) === $categoryFilter));
+    $products = array_values(array_filter($products, static fn($p) => trim(preg_replace('/[^a-z0-9]+/','-', strtolower($p['category'] ?? '')), '-') === $categoryFilter));
 }
 
 $pageTitle = "Shop | Eclipse";
@@ -165,7 +165,7 @@ $pageTitle = "Shop | Eclipse";
 
                     <article
                         class="product-card"
-                        data-category="<?= htmlspecialchars(strtolower(preg_replace('/[^a-z0-9]+/', '-', $product['category'] ?? ''))); ?>" data-created="<?= strtotime($product['created_at'] ?? 'now'); ?>"
+                        data-category="<?= htmlspecialchars(trim(preg_replace('/[^a-z0-9]+/', '-', strtolower($product['category'] ?? '')), '-')); ?>" data-created="<?= strtotime($product['created_at'] ?? 'now'); ?>"
                     >
 
 
