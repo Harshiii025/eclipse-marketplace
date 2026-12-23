@@ -221,6 +221,7 @@ $pageTitle = "Shop | Eclipse";
                                 <?= htmlspecialchars(
                                     $product['category'] ?? ''
                                 ); ?>
+                                <?php if (!empty($product['store_name'])): ?> · <a href="store.php?slug=<?= urlencode($product['store_slug']); ?>"><?= htmlspecialchars($product['store_name']); ?></a><?php endif; ?>
                             </p>
 
 
